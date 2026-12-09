@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
+import SafeActionForm, { SafeSubmitButton } from '../chains/SafeActionForm';
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   async function signInWithGoogle() {
@@ -17,5 +18,5 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   }
 
   const { error } = await searchParams;
-  return <main className="center-page"><div className="auth-card"><p className="eyebrow">Prompt Chain Studio</p><h1>Sign in</h1><p className="muted">Sign in with your authorized Google account to access the superadmin tool.</p>{error && <p className="auth-error">{error}</p>}<form action={signInWithGoogle}><button className="google-button" type="submit">Continue with Google</button></form></div></main>;
+  return <main className="center-page"><div className="auth-card"><p className="eyebrow">Prompt Chain Studio</p><h1>Sign in</h1><p className="muted">Sign in with your authorized Google account to access the superadmin tool.</p>{error && <p className="auth-error" role="alert">{error}</p>}<SafeActionForm action={signInWithGoogle}><SafeSubmitButton className="google-button" pendingLabel="Connecting...">Continue with Google</SafeSubmitButton></SafeActionForm></div></main>;
 }
