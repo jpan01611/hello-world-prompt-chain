@@ -1,64 +1,65 @@
-# Prompt Chain Tool App Final Turn-In — Walkthrough Script
+# Prompt Chain Tool Final Turn-In — Walkthrough Script
 
-**Target length:** about 4 minutes  
-**Persona:** An authorized prompt-chain creator testing a repeatable image-to-caption workflow before handing it to the content team.  
-**Upgrade to show:** Ordered, editable chain steps; running the chain on an image; reviewing saved per-step results and run history.  
-**Stay in character:** Speak as the chain creator throughout. The bracketed text is a recording cue, not narration.
+**Target length:** about 4 minutes
+**Persona:** An authorized prompt-chain creator testing a repeatable image-to-caption workflow.
+**Workflow:** Check the ordered steps, run the chain on an image, and inspect how each step contributes to the result.
+**Stay in character:** Speak as the creator throughout. Bracketed text is a recording cue, not narration.
 
 ## Before recording
 
-- Sign into the working Vercel tool with an authorized superadmin test account. Confirm chain editing, image upload, and the selected LLM work before recording.
-- Use a harmless demo image. Prepare a small test chain with two steps, or create one on camera: describe only visible details, then write one short caption grounded in that description.
-- Have an earlier commit-specific deployment and the latest URL ready if both are available. Use the same image and comparable prompts for the before/after.
-- Use the PM feedback below as a paraphrase, not a direct quote. Demonstrate the matching missing-image validation and run-delete behavior in the latest app.
-- Do not show credentials, API keys, or private user data. Keep staff-only access controls enabled.
+- Open the latest working Prompt Chain Studio and sign in with an authorized account. Do not open an older deployment.
+- Prepare a harmless test image and the two-step Caption generation chain: “Describe image,” followed by “Write caption.”
+- Use Gemini for the run, since it completed successfully in the workflow walkthrough. If you demonstrate an unavailable provider, explain the error accurately and retry the same image and chain with a working provider.
+- Use a test chain/run for edits and deletion. Do not show credentials, private data, or production secrets.
+- Avoid recording the account chooser. On run details, keep run and creator IDs out of frame; focus on the image and step results.
+- Keep the walkthrough in the creator’s perspective. Demonstrate what you need to do; do not call features upgrades, compare versions, or pitch the tool.
+- If you discuss PM feedback, use only a real observation and describe the creator need it clarified; do not invent feedback or attribute unrelated changes to it.
 
 ## Script
 
-### 0:00–0:35 — Persona and problem
+### 0:00–0:35 — Persona and goal
 
 **[Open the latest Prompt Chain Studio.]**
 
-“Hi, I’m testing prompt chains for our content workflow. I want to turn an image into a useful caption through repeatable steps, and I need to know why the final result came out the way it did. If all I can see is one final answer, it’s hard to tell whether the image description or the writing instruction needs work.”
+“I am an authorized prompt-chain creator and tester. I create and test image-to-caption workflows, and my goal is to turn a photo into a concise, funny caption while understanding how the result was made. When a caption misses, I need to know whether the image description or the writing instruction needs adjustment, rather than guessing at the whole chain.”
 
-### 0:35–1:05 — Before: earlier workflow
+### 0:35–1:15 — Inspect the chain
 
-**[Open the older commit-specific deployment if available. Run or inspect the same test chain/image there. Show what result detail was or was not available; don’t claim a limitation unless it’s visible.]**
+**[Open Chain steps and show the two steps in order: Describe image, then Write caption.]**
 
-“I’m checking the earlier version with the same test: a campus study photo, first describe what’s visible, then make a concise caption. In this version, I [describe the real difference you can see—for example, how much of the step-by-step output is available to inspect].”
+“I’m using the Caption generation chain. The first step asks for an accurate description of the subjects, setting, and notable visual details. The second asks for a concise, funny caption based on that description. Keeping those tasks separate gives me a clear place to investigate if the final caption doesn’t fit.”
 
-### 1:05–2:35 — Latest version: configure, run, inspect
+### 1:15–2:30 — Run with a photo
 
-**[Return to the latest deployment. Select or create a test chain. Show the ordered steps; edit or add a step if useful, and reorder steps if that is part of the demonstrated upgrade.]**
+**[Open Chain run, upload the prepared cat image, and run it with the selected model. In the workflow walkthrough, OpenAI returned a 429 “no credits remaining” error; if that still happens, show it briefly, explain it is a provider-credit issue, switch to Gemini, and retry with the same image and chain. Do not manufacture an error if the provider now works.]**
 
-“In the current studio, I can see the chain and the order of its instructions. I’m using two steps: first, describe the subjects and setting without guessing; second, write one short caption using that description. I can edit the wording and arrange the steps before I test them.”
+“I’ve selected the cat image and I’m running the chain without extra context, so I can see what these two instructions produce on their own.”
 
-**[Open the Run panel. Upload the prepared image, choose the configured LLM, provide short context, and run. Wait for completion.]**
+**[Only if the same error appears:]** “The OpenAI attempt returned a 429 saying this workspace has no credits remaining. That means the provider couldn’t run the request; it doesn’t tell me the prompts are wrong. I’m keeping the image and chain the same, switching to Gemini, and retrying.”
 
-“Now I’m running the same image through the chain. I’m adding just enough context to guide the joke, while asking the first step to stay grounded in what’s actually visible.”
+**[Wait for completion. If the in-progress message appears, note that the run is underway and other save, run, and delete actions are paused until it finishes. Do not present a failed run as successful.]**
 
-**[Open the saved run detail. Read both step outputs, then the final output. Return to run history if time allows.]**
+### 2:30–3:30 — Inspect the result
 
-“Here I can review each step’s instruction and output, not just the final caption. The description is **[briefly point to an actual visible detail]**; the final caption is **[read a short excerpt from the generated result]**. If something feels off, I know which instruction I’d adjust. The saved run also gives me a way to revisit and compare tests.”
+**[Open the completed run from Past chain runs. Show the image, each step’s prompt and output, and the final output. Keep run/creator IDs out of frame.]**
 
-### 2:35–3:10 — Concrete before/after
+“I’m opening the completed run from the history so I can review what happened, not just rely on the final line. The first step describes the silver tabby’s wide, dark eyes and direct gaze. The second turns that into: ‘When you accidentally zoom in 300% on Zoom during your 8:10 AM Contemporary Civilization lecture.’ I can trace the joke back to the image description, and decide whether I’d adjust the visual description or the caption instruction for my next test.”
 
-**[Show the earlier result and latest per-step results with the same image/prompt, if available.]**
+### 3:30–3:50 — Close in character
 
-“The practical difference is that, before, I **[state what the earlier version actually showed]**. Now, on the same input, I can inspect **[specific step-level detail visible in the current version]**. That turns prompt tuning from guesswork into a test I can repeat.”
-
-### 3:10–3:45 — PM feedback and iteration
-
-**[Open the Run panel without selecting a picture or image URL and show the red inline prompt. Then use a safe test run to demonstrate the confirmation and return path after deletion.]**
-
-“My PM’s feedback was that the chain should guide me through missing inputs and keep me in context after an action. If I try to run without a picture, the page now prompts me in red to upload one or enter an image URL, rather than failing the whole page. If a model is out of credit, I can switch LLMs and retry with the same picture still selected. Deleting a run asks me to confirm, then returns me to that same chain’s run list instead of the workspace home. The active action shows its progress, other submissions pause until it finishes, and failures stay inline so I can recover without losing my place.”
-
-### 3:45–4:00 — Close in character
-
-“I’ve tested the chain on a real example, found where the output comes from, and saved the run so I can compare my next prompt change. I’m ready to tune the next iteration.”
+“I’ve run the same workflow on a real image and can see how each instruction contributed. That makes it easier for me to test the chain and decide what to tune next.”
 
 ## Submission check
 
-- Keep the recording between 3 and 5 minutes and stay in the chain creator’s perspective throughout.
-- Upload to YouTube as **Unlisted** or use a Loom link accessible to anyone with the link. Verify the video in a signed-out/incognito window.
-- Submit the latest commit-specific Vercel URL shown in the recording. Verify the deployment is reachable without Vercel protection while the tool’s own staff-only authorization remains enabled.
+- Keep the recording between 3 and 5 minutes and stay in the creator’s perspective. Show the working app, not slides.
+- Use a test chain and test run; only delete a test run if you need to demonstrate deletion.
+- Upload to YouTube as **Unlisted** or use a Loom link accessible to anyone with the link. Verify playback in an incognito window.
+- Submit the latest commit-specific Vercel URL matching the version shown. Verify the PM can open it, sign in if prompted, and use the workflow while staff-only access remains enabled.
+
+## Submission details
+
+Complete these fields in the assignment submission:
+
+- **Video link (YouTube Unlisted or Loom):** [paste the published video link]
+- **Latest commit-specific Vercel URL shown in the video:** [paste the matching deployment URL]
+- **User persona:** An authorized prompt-chain creator and tester who runs image-to-caption workflows and inspects each step to decide what to tune.

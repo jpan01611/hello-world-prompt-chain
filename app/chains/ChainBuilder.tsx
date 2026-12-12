@@ -21,8 +21,11 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
   const [theme, setTheme] = useState<Theme>('system');
   const [systemDark, setSystemDark] = useState(false);
   const [draggedStep, setDraggedStep] = useState<string | null>(null);
+  const [draggedChainId, setDraggedChainId] = useState<string | null>(null);
   const [dragOverStep, setDragOverStep] = useState<string | null>(null);
   const [previewSteps, setPreviewSteps] = useState<Step[] | null>(null);
+  const [stepChainFilter, setStepChainFilter] = useState('');
+  const [stepSearch, setStepSearch] = useState('');
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<Panel>(initialPanel);
@@ -38,6 +41,16 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
   const activeChainCount = chains.filter((item) => item.active).length;
   const activeChainPercent = chains.length ? Math.round((activeChainCount / chains.length) * 100) : 0;
   const isDark = theme === 'dark' || (theme === 'system' && systemDark);
+  const searchTerm = stepSearch.trim().toLocaleLowerCase();
+  const visibleSteps = chains.flatMap((item) => {
+    const orderedSteps = draggedChainId === item.id && previewSteps ? previewSteps : item.steps;
+    return orderedSteps.map((step, index) => ({ chain: item, step, index }));
+  }).filter(({ chain: stepChain, step }) => (
+    (!stepChainFilter || stepChain.id === stepChainFilter) &&
+    (!searchTerm || [step.id, step.name, step.prompt, stepChain.id, stepChain.name]
+      .some((value) => value.toLocaleLowerCase().includes(searchTerm)))
+  ));
+  const totalSteps = chains.reduce((total, item) => total + item.steps.length, 0);
   const refresh = () => {
     const params = new URLSearchParams();
     if (selected) params.set('chain', selected);
@@ -45,7 +58,6 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
     params.set('refresh', String(Date.now()));
     router.replace(`/chains?${params.toString()}`);
   };
-  const visibleSteps = previewSteps ?? chain?.steps ?? [];
   function clearImagePreview() {
     if (imagePreviewUrlRef.current) URL.revokeObjectURL(imagePreviewUrlRef.current);
     imagePreviewUrlRef.current = null;
@@ -77,15 +89,17 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
     setSelectedImage(file);
   }
   const finishDrag = async () => {
-    if (!draggedStep || !chain || reorderInFlightRef.current) return;
-    const ordered = previewSteps ?? chain.steps;
+    const sourceChain = chains.find((item) => item.id === draggedChainId);
+    if (!draggedStep || !sourceChain || reorderInFlightRef.current) return;
+    const ordered = previewSteps ?? sourceChain.steps;
     const position = ordered.findIndex((candidate) => candidate.id === draggedStep);
     if (position < 0) return;
     const form = new FormData();
-    form.set('chain_id', chain.id);
+    form.set('chain_id', sourceChain.id);
     form.set('id', draggedStep);
     form.set('target_order', String(position + 1));
     setDraggedStep(null);
+    setDraggedChainId(null);
     setDragOverStep(null);
     setPreviewSteps(null);
     document.getElementById('prompt-chain-drag-preview')?.remove();
@@ -98,7 +112,7 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
     setReordering(true);
     try {
       await reorderStep(form);
-      setChains((current) => current.map((candidate) => candidate.id === chain.id ? { ...candidate, steps: ordered } : candidate));
+      setChains((current) => current.map((candidate) => candidate.id === sourceChain.id ? { ...candidate, steps: ordered } : candidate));
       router.refresh();
     } catch (caught) {
       setDragError(caught instanceof Error ? caught.message : 'Could not reorder this step.');
@@ -152,13 +166,14 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
         {activePanel === 'chains' && <>
         <SafeActionForm className="chain-settings" action={updateChain} onSuccess={refresh}><input type="hidden" name="id" value={chain.id} /><label>Name<input name="name" defaultValue={chain.name} required /></label><label>Description<input name="description" defaultValue={chain.description} /></label><label className="checkbox"><input type="checkbox" name="active" defaultChecked={chain.active} /> Active</label><SafeSubmitButton pendingLabel="Saving...">Save chain</SafeSubmitButton></SafeActionForm>
         <div className="steps-heading"><div><p className="eyebrow">Prompt chains</p><h2>Chain details</h2></div></div>
-        <div className="table-scroll config-table-scroll"><table className="config-table"><thead><tr><th>Chain ID</th><th>Name</th><th>Description</th><th>Status</th><th>Steps</th><th>Actions</th></tr></thead><tbody>{chains.map((item) => <tr key={item.id}><td><code title={item.id}>{item.id.slice(0, 8)}…</code></td><td><button type="button" className="table-link-button" onClick={() => setSelected(item.id)}>{item.name}</button></td><td>{item.description || '—'}</td><td>{item.active ? 'Active' : 'Paused'}</td><td>{item.steps.length}</td><td><SafeActionForm action={deleteChain} onSuccess={refresh} confirmMessage={`Delete "${item.name}" and its steps and runs? This cannot be undone.`}><input type="hidden" name="id" value={item.id} /><SafeSubmitButton className="danger" pendingLabel="Deleting...">Delete</SafeSubmitButton></SafeActionForm></td></tr>)}</tbody></table></div>
+        <div className="table-scroll config-table-scroll"><table className="config-table"><thead><tr><th>Chain ID</th><th>Name</th><th>Description</th><th>Status</th><th>Steps</th><th>Actions</th></tr></thead><tbody>{chains.map((item) => <tr key={item.id}><td><code title={item.id}>{item.id.slice(0, 8)}…</code></td><td><button type="button" className="table-link-button" onClick={() => { setSelected(item.id); setStepChainFilter(item.id); setActivePanel('steps'); }}>{item.name}</button></td><td>{item.description || '—'}</td><td>{item.active ? 'Active' : 'Paused'}</td><td>{item.steps.length}</td><td><SafeActionForm action={deleteChain} onSuccess={refresh} confirmMessage={`Delete "${item.name}" and its steps and runs? This cannot be undone.`}><input type="hidden" name="id" value={item.id} /><SafeSubmitButton className="danger" pendingLabel="Deleting...">Delete</SafeSubmitButton></SafeActionForm></td></tr>)}</tbody></table></div>
         <Link className="create-table-button" href="/chains/new">+ Create prompt chain</Link>
         </>}
-        {activePanel === 'steps' && <><div className="steps-heading"><div><p className="eyebrow">Prompt steps</p><h2>Steps</h2><p className="reorder-hint">Drag the ⋮ handle to reorder.</p></div><span className="step-count">{chain.steps.length} steps</span></div>
-        <div className="table-scroll config-table-scroll"><table className="config-table steps-table"><thead><tr><th>Step ID</th><th>Prompt chain ID</th><th>Order</th><th>Name</th><th>Prompt</th><th>Actions</th></tr></thead><tbody>{visibleSteps.map((step, index) => <tr key={step.id} className={dragOverStep === step.id ? 'config-row drag-over' : 'config-row'} onDragOver={(event) => { event.preventDefault(); if (!draggedStep || draggedStep === step.id) return; const rect = event.currentTarget.getBoundingClientRect(); const from = chain.steps.findIndex((candidate) => candidate.id === draggedStep); const target = chain.steps.findIndex((candidate) => candidate.id === step.id); const after = from < target ? event.clientY >= rect.top + rect.height * 0.1 : event.clientY >= rect.bottom - rect.height * 0.1; const base = chain.steps.filter((candidate) => candidate.id !== draggedStep); const moved = chain.steps.find((candidate) => candidate.id === draggedStep); const targetIndex = base.findIndex((candidate) => candidate.id === step.id); if (!moved || targetIndex < 0) return; const reordered = [...base]; reordered.splice(Math.min(base.length, targetIndex + (after ? 1 : 0)), 0, moved); setPreviewSteps(reordered); setDragOverStep(step.id); }} onDrop={(event) => { event.preventDefault(); void finishDrag(); }}><td><button type="button" className="drag-handle table-drag-handle" draggable={!reordering && !actionPending} disabled={reordering || actionPending} onDragStart={(event) => { setDraggedStep(step.id); setPreviewSteps(chain.steps); event.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { void finishDrag(); }} aria-label={`Drag ${step.name} to reorder`}>⋮</button><code title={step.id}>{step.id.slice(0, 8)}…</code></td><td><code title={chain.id}>{chain.id.slice(0, 8)}…</code></td><td>{index + 1}</td>        <td><SafeActionForm action={updateStep} onSuccess={refresh}><input type="hidden" name="id" value={step.id} /><input type="hidden" name="prompt" value={step.prompt} /><input name="name" defaultValue={step.name} required /><SafeSubmitButton className="secondary table-save" pendingLabel="Saving...">Save</SafeSubmitButton></SafeActionForm></td><td><SafeActionForm action={updateStep} onSuccess={refresh}><input type="hidden" name="id" value={step.id} /><input type="hidden" name="name" value={step.name} /><textarea name="prompt" defaultValue={step.prompt} required /><SafeSubmitButton className="secondary table-save" pendingLabel="Saving...">Save</SafeSubmitButton></SafeActionForm></td><td><SafeActionForm action={deleteStep} onSuccess={refresh} confirmMessage={`Delete step "${step.name}"? This cannot be undone.`}><input type="hidden" name="chain_id" value={chain.id} /><input type="hidden" name="id" value={step.id} /><SafeSubmitButton className="danger" pendingLabel="Deleting...">Delete</SafeSubmitButton></SafeActionForm></td></tr>)}</tbody></table></div>
+        {activePanel === 'steps' && <><div className="steps-heading"><div><p className="eyebrow">Prompt steps</p><h2>Steps</h2><p className="reorder-hint">{searchTerm ? 'Clear the search to reorder steps.' : 'Drag the ⋮ handle to reorder.'}</p></div><span className="step-count">{visibleSteps.length} of {totalSteps} steps</span></div>
+        <div className="step-filters"><label>Filter by chain<select value={stepChainFilter} onChange={(event) => { const chainId = event.target.value; setStepChainFilter(chainId); if (chainId) setSelected(chainId); }}><option value="">All chains</option>{chains.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label>Search steps<input type="search" value={stepSearch} onChange={(event) => setStepSearch(event.target.value)} placeholder="Search keywords or step ID" /></label></div>
+        <div className="table-scroll config-table-scroll"><table className="config-table steps-table"><thead><tr><th>Step ID</th><th>Chain</th><th>Order</th><th>Name</th><th>Prompt</th><th>Actions</th></tr></thead><tbody>{visibleSteps.map(({ chain: stepChain, step, index }) => <tr key={step.id} className={dragOverStep === step.id ? 'config-row drag-over' : 'config-row'} onDragOver={(event) => { event.preventDefault(); if (!draggedStep || draggedChainId !== stepChain.id || draggedStep === step.id) return; const ordered = previewSteps ?? stepChain.steps; const rect = event.currentTarget.getBoundingClientRect(); const from = ordered.findIndex((candidate) => candidate.id === draggedStep); const target = ordered.findIndex((candidate) => candidate.id === step.id); if (from < 0 || target < 0) return; const after = from < target ? event.clientY >= rect.top + rect.height * 0.1 : event.clientY >= rect.bottom - rect.height * 0.1; const base = ordered.filter((candidate) => candidate.id !== draggedStep); const moved = ordered.find((candidate) => candidate.id === draggedStep); const targetIndex = base.findIndex((candidate) => candidate.id === step.id); if (!moved || targetIndex < 0) return; const reordered = [...base]; reordered.splice(Math.min(base.length, targetIndex + (after ? 1 : 0)), 0, moved); setPreviewSteps(reordered); setDragOverStep(step.id); }} onDrop={(event) => { event.preventDefault(); void finishDrag(); }}><td><button type="button" className="drag-handle table-drag-handle" draggable={!reordering && !actionPending && !searchTerm} disabled={reordering || actionPending || Boolean(searchTerm)} onDragStart={(event) => { setDraggedStep(step.id); setDraggedChainId(stepChain.id); setPreviewSteps(stepChain.steps); event.dataTransfer.effectAllowed = 'move'; }} onDragEnd={() => { void finishDrag(); }} aria-label={`Drag ${step.name} to reorder`}>⋮</button><code title={step.id}>{step.id.slice(0, 8)}…</code></td><td><strong>{stepChain.name}</strong><br /><code title={stepChain.id}>{stepChain.id.slice(0, 8)}…</code></td><td>{index + 1}</td><td><SafeActionForm action={updateStep} onSuccess={refresh}><input type="hidden" name="id" value={step.id} /><input type="hidden" name="prompt" value={step.prompt} /><input name="name" defaultValue={step.name} required /><SafeSubmitButton className="secondary table-save" pendingLabel="Saving...">Save</SafeSubmitButton></SafeActionForm></td><td><SafeActionForm action={updateStep} onSuccess={refresh}><input type="hidden" name="id" value={step.id} /><input type="hidden" name="name" value={step.name} /><textarea name="prompt" defaultValue={step.prompt} required /><SafeSubmitButton className="secondary table-save" pendingLabel="Saving...">Save</SafeSubmitButton></SafeActionForm></td><td><SafeActionForm action={deleteStep} onSuccess={refresh} confirmMessage={`Delete step "${step.name}"? This cannot be undone.`}><input type="hidden" name="chain_id" value={stepChain.id} /><input type="hidden" name="id" value={step.id} /><SafeSubmitButton className="danger" pendingLabel="Deleting...">Delete</SafeSubmitButton></SafeActionForm></td></tr>)}{visibleSteps.length === 0 && <tr><td colSpan={6} className="muted">No chain steps match these filters.</td></tr>}</tbody></table></div>
         {dragError && <p className="action-error" role="alert">{dragError}</p>}
-        <SafeActionForm className="new-step" action={createStep} onSuccess={refresh}><input type="hidden" name="chain_id" value={chain.id} /><h3>Add a step</h3><input name="name" placeholder="e.g. Describe the image" required /><textarea name="prompt" placeholder="What should this step do?" required /><SafeSubmitButton pendingLabel="Adding step...">Add step</SafeSubmitButton></SafeActionForm></>}
+        <SafeActionForm className="new-step" action={createStep} onSuccess={refresh}><input type="hidden" name="chain_id" value={chain.id} /><h3>Add a step to {chain.name}</h3><input name="name" placeholder="e.g. Describe the image" required /><textarea name="prompt" placeholder="What should this step do?" required /><SafeSubmitButton pendingLabel="Adding step...">Add step</SafeSubmitButton></SafeActionForm></>}
         </>}
         {activePanel === 'runs' && <section id="chain-runs" className="run-panel run-panel-active">
           <div><p className="eyebrow">Generated media for {chain.name}</p><h2>Run this chain</h2><p className="muted">Upload a picture or enter a hosted image URL. A picture is required for every run.</p></div>
