@@ -24,23 +24,23 @@
 
 “I am an authorized prompt-chain creator and tester. I create and test image-to-caption workflows, and my goal is to turn a photo into a concise, funny caption while understanding how the result was made. When a caption misses, I need to know whether the image description or the writing instruction needs adjustment, rather than guessing at the whole chain.”
 
-### 0:35–1:15 — Inspect the chain
+### 0:35–1:15 — Find and inspect the chain
 
-**[Open Chain steps and show the two steps in order: Describe image, then Write caption.]**
+**[Open Prompt chains. Click the Caption generation chain name to open Chain steps. Show the general Chain steps heading, then the two steps in order: Describe image, then Write caption.]**
 
-“I’m using the Caption generation chain. The first step asks for an accurate description of the subjects, setting, and notable visual details. The second asks for a concise, funny caption based on that description. Keeping those tasks separate gives me a clear place to investigate if the final caption doesn’t fit.”
+“I’m choosing the Caption generation chain from the list. The steps view is general, so I can filter across chains; for this test, I’ve narrowed it to the chain I want. Its first step asks for an accurate description of the subjects, setting, and notable visual details. The second asks for a concise, funny caption based on that description. Keeping those tasks separate gives me a clear place to investigate if the final caption doesn’t fit.”
 
-### 1:15–2:30 — Run with a photo
+### 1:15–2:30 — Select a chain and run it
 
-**[Open Chain run, select Gemini, upload the prepared cat image, leave optional context blank, and run the chain. Wait for this run to complete successfully before moving on.]**
+**[Open Chain runs. In the Prompt chain selector, choose Caption generation; select Gemini, upload the prepared cat image, leave optional context blank, and run the chain. Wait for this run to complete successfully before moving on.]**
 
-“I’ve selected Gemini and uploaded the cat image. I’m leaving the optional context blank, so this run shows what the two instructions produce from the image alone. I’ll wait for the run to finish before reviewing its results.”
+“This page doesn’t assume a particular chain. I’m selecting Caption generation, choosing Gemini, and uploading the cat image. I’m leaving the optional context blank, so this run shows what the two instructions produce from the image alone. I’ll wait for it to finish before reviewing the results.”
 
 **[Wait for completion. If the in-progress message appears, note that the run is underway and other save, run, and delete actions are paused until it finishes. Do not present a failed run as successful.]**
 
 ### 2:30–3:30 — Inspect the result
 
-**[Open the completed run you just created from Past chain runs. Show its image and each step’s prompt and output. Read short excerpts directly from this run, then show its final output. Keep run/creator IDs out of frame.]**
+**[In Past chain runs, filter by Caption generation and open the run just created. Show its image and each step’s prompt and output. Read short excerpts directly from this run, then show its final output. Keep run/creator IDs out of frame.]**
 
 “I’m opening the run I just completed so I can review what happened, not just rely on the final line. For this run, the image-description step says **[read a short, accurate excerpt from the displayed output]**. The caption step produced **[read the caption shown on screen]**. These are this run’s results; another run may word either output differently, even with the same image and prompts. Seeing both steps helps me decide whether I’d adjust the image-description instruction or the caption instruction for my next test.”
 

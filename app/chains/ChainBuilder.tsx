@@ -163,7 +163,7 @@ export default function ChainBuilder({ initialChains, initialSelected, initialPa
         <div className="section-title"><h2>Workspace</h2></div>
         <button type="button" className={activePanel === 'overview' ? 'sidebar-tag selected' : 'sidebar-tag'} onClick={() => setActivePanel('overview')}><strong>Overview</strong><span>Prompt chain workspace summary</span></button>
         <button type="button" className={activePanel === 'chains' ? 'sidebar-tag selected' : 'sidebar-tag'} onClick={() => setActivePanel('chains')}><strong>Prompt chains</strong><span>Manage prompt chains</span></button>
-        <button type="button" className={activePanel === 'steps' ? 'sidebar-tag selected' : 'sidebar-tag'} onClick={() => setActivePanel('steps')}><strong>Chain steps</strong><span>Manage ordered prompts</span></button>
+        <button type="button" className={activePanel === 'steps' ? 'sidebar-tag selected' : 'sidebar-tag'} onClick={() => { setStepChainFilter(''); setStepSearch(''); setNewStepChainId(''); setActivePanel('steps'); }}><strong>Chain steps</strong><span>Manage ordered prompts</span></button>
         <button type="button" className={activePanel === 'runs' ? 'sidebar-tag selected' : 'sidebar-tag'} onClick={() => { setActivePanel('runs'); document.getElementById('chain-runs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><strong>Chain runs</strong><span>Run chains and view past results</span></button>
       </aside>
       {chain ? <section className="editor" id="chain-config">
