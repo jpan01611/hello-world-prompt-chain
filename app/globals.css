@@ -16,3 +16,16 @@
 .table-save { margin-top:6px; padding:6px 9px; font-size:11px; }
 .step-filters { display:grid; grid-template-columns:minmax(200px,1fr) minmax(240px,2fr); gap:12px; max-width:760px; margin:-8px 0 16px; }
 @media(max-width:560px) { .step-filters { grid-template-columns:1fr; } }
+.runs-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.runs-heading label { width:100%; max-width:340px; }
+.chain-runs-table { min-width:820px; }
+.chain-runs-table th:nth-child(1) { width:160px; }
+.chain-runs-table th:nth-child(2) { width:120px; }
+.chain-runs-table th:nth-child(3) { width:90px; }
+.chain-runs-table th:nth-child(4) { width:175px; }
+.chain-runs-table th:nth-child(5) { width:150px; }
+.chain-runs-table th:nth-child(6) { width:105px; }
+@media(max-width:560px) { .runs-heading { align-items:stretch; flex-direction:column; } .runs-heading label { max-width:none; } }
+.chain-actions { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+.chain-actions form { display:flex; }
+.chain-actions button { width:100%; padding:7px 8px; font-size:12px; }

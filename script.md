@@ -9,7 +9,8 @@
 
 - Open the latest working Prompt Chain Studio and sign in with an authorized account. Do not open an older deployment.
 - Prepare a harmless test image and the two-step Caption generation chain: “Describe image,” followed by “Write caption.”
-- Use Gemini for the run, since it completed successfully in the workflow walkthrough. If you demonstrate an unavailable provider, explain the error accurately and retry the same image and chain with a working provider.
+- Confirm Gemini can run a test before recording, then select Gemini for the recorded run. The workflow reference showed that OpenAI had no credits; do not start with OpenAI or present a failed run as successful.
+- Read the description and caption from the run you actually show. Step outputs can differ from run to run, so do not memorize or promise a particular result.
 - Use a test chain/run for edits and deletion. Do not show credentials, private data, or production secrets.
 - Avoid recording the account chooser. On run details, keep run and creator IDs out of frame; focus on the image and step results.
 - Keep the walkthrough in the creator’s perspective. Demonstrate what you need to do; do not call features upgrades, compare versions, or pitch the tool.
@@ -31,19 +32,17 @@
 
 ### 1:15–2:30 — Run with a photo
 
-**[Open Chain run, upload the prepared cat image, and run it with the selected model. In the workflow walkthrough, OpenAI returned a 429 “no credits remaining” error; if that still happens, show it briefly, explain it is a provider-credit issue, switch to Gemini, and retry with the same image and chain. Do not manufacture an error if the provider now works.]**
+**[Open Chain run, select Gemini, upload the prepared cat image, leave optional context blank, and run the chain. Wait for this run to complete successfully before moving on.]**
 
-“I’ve selected the cat image and I’m running the chain without extra context, so I can see what these two instructions produce on their own.”
-
-**[Only if the same error appears:]** “The OpenAI attempt returned a 429 saying this workspace has no credits remaining. That means the provider couldn’t run the request; it doesn’t tell me the prompts are wrong. I’m keeping the image and chain the same, switching to Gemini, and retrying.”
+“I’ve selected Gemini and uploaded the cat image. I’m leaving the optional context blank, so this run shows what the two instructions produce from the image alone. I’ll wait for the run to finish before reviewing its results.”
 
 **[Wait for completion. If the in-progress message appears, note that the run is underway and other save, run, and delete actions are paused until it finishes. Do not present a failed run as successful.]**
 
 ### 2:30–3:30 — Inspect the result
 
-**[Open the completed run from Past chain runs. Show the image, each step’s prompt and output, and the final output. Keep run/creator IDs out of frame.]**
+**[Open the completed run you just created from Past chain runs. Show its image and each step’s prompt and output. Read short excerpts directly from this run, then show its final output. Keep run/creator IDs out of frame.]**
 
-“I’m opening the completed run from the history so I can review what happened, not just rely on the final line. The first step describes the silver tabby’s wide, dark eyes and direct gaze. The second turns that into: ‘When you accidentally zoom in 300% on Zoom during your 8:10 AM Contemporary Civilization lecture.’ I can trace the joke back to the image description, and decide whether I’d adjust the visual description or the caption instruction for my next test.”
+“I’m opening the run I just completed so I can review what happened, not just rely on the final line. For this run, the image-description step says **[read a short, accurate excerpt from the displayed output]**. The caption step produced **[read the caption shown on screen]**. These are this run’s results; another run may word either output differently, even with the same image and prompts. Seeing both steps helps me decide whether I’d adjust the image-description instruction or the caption instruction for my next test.”
 
 ### 3:30–3:50 — Close in character
 
